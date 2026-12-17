@@ -1,0 +1,33 @@
+# The tool's environments. `default` is what the tool runs in on a Freva
+# server (the manifest names it); `test` adds what the tests need.
+# After changing [dependencies]: `pixi install`, then commit pixi.lock.
+[workspace]
+name = "showcase"
+channels = ["conda-forge"]
+# linux-64 for HPC systems; the others to develop on a laptop
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+
+[dependencies]
+python = "3.13.*"
+numpy = "*"
+xarray = "*"
+netcdf4 = "*"
+matplotlib-base = "*"
+
+[tasks]
+# The shared sample data of freva-forge, into ./sample-data
+sample-data = "test -d sample-data || git clone --depth 1 https://github.com/freva-forge/sample-data"
+
+[feature.test.dependencies]
+pytest = "*"
+
+[feature.test.pypi-dependencies]
+# freva-tool isn't on PyPI yet (freva-forge is a prototype): from git
+freva-tool = { git = "https://github.com/freva-org/freva-nextgen.git", branch = "refactor", subdirectory = "freva-tool" }
+
+[feature.test.tasks]
+check = "freva-tool check --strict"
+test = { cmd = "pytest -q tests", depends-on = ["sample-data"] }
+
+[environments]
+test = ["test"]

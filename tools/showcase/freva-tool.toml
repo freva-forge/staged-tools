@@ -1,0 +1,112 @@
+# ─────────────────────────────────────────────────────────────────────────
+# The manifest: everything a Freva server needs to know about the tool,
+# without ever running it. The server reads only this file to show the
+# tool's form, check what users type, and start the job.
+# Full reference: https://freva-nextgen.readthedocs.io/en/latest/tools/writing/
+# ─────────────────────────────────────────────────────────────────────────
+
+# Who and what. `name` is how users call it (freva-client tool run showcase),
+# `version` must match the release tag (v1.0.0).
+name = "showcase"
+version = "1.0.0"
+title = "Showcase: everything a Freva tool can do"
+summary = "Prints its configuration, draws a map and writes a data file; can also fail, sleep, eat memory or flood the log on purpose."
+description = """
+A tool to learn from and to test with. Read its code top to bottom to see
+how a Freva tool works; run it with `mode` set to see how a Freva server
+handles a tool that fails, runs long, runs out of memory or prints a lot.
+"""
+authors = ["Martin Bergemann <bergemann@dkrz.de>"]
+# Shown to users when a run fails:
+error_hint = "This tool fails on purpose with mode = fail. Otherwise: https://github.com/freva-forge/showcase/issues"
+
+[run]
+# The command, relative to the tool's directory. Freva adds the path of the
+# job's input (a JSON file) as the last argument.
+command = ["python", "src/showcase.py"]
+# The pixi environment it runs in (pixi.toml); the server builds it when
+# it installs the tool.
+environment = { pixi = "default" }
+
+# What the job asks the workload manager for. Small, on purpose: mode =
+# memory is meant to hit the limit.
+[run.resources]
+cpus = 1
+mem = "1G"
+time = "00:15:00"
+
+# ─────────────────────────────────────────────────────────────────────────
+# Parameters: what users fill in. One of each type, so you can copy the
+# one you need. Each has a help text; give defaults where you can.
+# ─────────────────────────────────────────────────────────────────────────
+
+# databrowser: a search facet. Parameters with the same `search_result`
+# form one search; the server runs it and the tool gets the files under
+# that name (here: "input_files"). Not mandatory: without a search the
+# tool makes up its own data.
+[parameters.variable]
+type = "databrowser"
+search_result = "input_files"
+help = "The variable to show. Leave empty to use made-up data."
+
+[parameters.project]
+type = "databrowser"
+search_result = "input_files"
+help = "Narrows the search to one project."
+
+# string with choices: a drop-down.
+[parameters.mode]
+type = "string"
+choices = ["ok", "fail", "sleep", "memory", "flood"]
+default = "ok"
+help = "ok: do the work. fail: exit with an error. sleep: wait `seconds`. memory: allocate `megabytes`. flood: print `lines` lines."
+
+# integer
+[parameters.seconds]
+type = "integer"
+default = 30
+help = "How long mode = sleep waits, in seconds (to try cancelling and time limits)."
+
+[parameters.megabytes]
+type = "integer"
+default = 4096
+help = "How much memory mode = memory allocates, in MiB (more than the job's 1G: it's meant to run out)."
+
+[parameters.lines]
+type = "integer"
+default = 100000
+help = "How many lines mode = flood prints (to try streaming and output limits)."
+
+# float
+[parameters.scale]
+type = "float"
+default = 1.0
+help = "Multiplies the data before drawing it."
+
+# range: [start, end, step], here the colour levels of the map.
+[parameters.levels]
+type = "range"
+help = "Colour levels of the map as start:end:step, e.g. 250:310:5. Empty: from the data."
+
+# datetime: ISO 8601.
+[parameters.time]
+type = "datetime"
+help = "The time step to draw (the nearest one). Empty: the first."
+
+# bool: a checkbox.
+[parameters.plot]
+type = "bool"
+default = true
+help = "Draw the map."
+
+# string, several values: a list.
+[parameters.tags]
+type = "string"
+multiple = true
+default = ["demo"]
+help = "Any words; they end up in the data file's attributes."
+
+# path: a file on the system the tool runs on (the server doesn't check it).
+[parameters.notes]
+type = "path"
+help = "A text file to copy into the results, e.g. your own notes."

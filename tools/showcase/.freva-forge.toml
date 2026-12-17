@@ -1,0 +1,12 @@
+# freva-forge's record of this tool: who looks after it, under which licence.
+# Maintainers are GitHub handles; they can merge and release.
+maintainers = ["antarcticrainforest"]
+license = "MIT"
+
+# What freva-forge's bot does by itself (it does everything on request:
+# "@freva-forge-admin, please rerender | update | check" in an issue).
+# showcase follows freva-forge closely, so it takes everything it can.
+[bot]
+rerender = "auto"     # "auto": a pull request when the template changes; "request": only when asked
+automerge = true      # true: the bot merges its rerender pull requests once their CI is green
+update = "weekly"     # "weekly": a pull request with pixi update every Monday (never merged by the bot)
